@@ -1,0 +1,24 @@
+# Thrust curve for a representative F50-class hobby motor
+# Loosely modelled on a 24mm composite motor: peak ~80 N, average ~50 N, burn ~2 s
+# Total impulse ~ 100 N*s  (F-class: 80-160 N*s)
+# Format: time_s, thrust_N
+time_s,thrust_N
+0.000,0.0
+0.012,55.0
+0.030,80.0
+0.060,72.0
+0.120,65.0
+0.200,60.0
+0.350,57.0
+0.550,55.0
+0.750,54.0
+0.950,54.0
+1.150,55.0
+1.350,56.0
+1.550,57.0
+1.700,58.0
+1.800,55.0
+1.870,42.0
+1.920,25.0
+1.960,10.0
+2.000,0.0
