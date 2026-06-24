@@ -65,6 +65,8 @@ def run_simulation_6dof(
     atmosphere_fn=density_at,
     cant_angle_deg: float = 2.0,
     cant_azimuth_deg: float = 90.0,   # default: cant toward East
+    thrust_scale: float = 1.0,        # multiplicative motor impulse factor
+    chute_delay_s: float = 0.0,       # seconds of free-fall after apogee before chute opens
     dt: float = 0.01,
     t_max: float = 400.0,
 ) -> dict:
@@ -97,10 +99,12 @@ def run_simulation_6dof(
     times     = [0.0]
     states    = [y.copy()]
 
-    has_launched   = False
-    chute_deployed = False
-    chute_time     = None
-    was_ascending  = False
+    has_launched      = False
+    chute_deployed    = False
+    chute_time        = None
+    was_ascending     = False
+    apogee_time       = None   # time when descent began; chute opens after chute_delay_s
+    numerically_valid = True   # set False if quaternion overflows to NaN
 
     t = 0.0
 
@@ -110,13 +114,28 @@ def run_simulation_6dof(
             atmosphere_fn=atmosphere_fn,
             wind=wind,
             chute_deployed=chute_deployed,
+            thrust_scale=thrust_scale,
         )
+
+    # Physical cap on angular rate.  The linear aero model (cn_alpha·α, C_mq·ω)
+    # is only valid for moderate angular rates; beyond this the rocket is in a
+    # deep tumble and the real damping would limit spin rate.  Clamping prevents
+    # the RK4 intermediate sub-steps from amplifying omega into numerical blow-up.
+    OMEGA_MAX = 50.0   # rad/s  (≈ 8 Hz — already extremely fast for a hobby rocket)
 
     while t < t_max:
         y = rk4_step(ode, t, y, dt)
         t += dt
 
-        # Renormalize the quaternion to prevent drift from unit length
+        # Clamp angular rate before it can overflow intermediate RK4 substeps.
+        omega_mag = np.linalg.norm(y[10:13])
+        if omega_mag > OMEGA_MAX:
+            y[10:13] *= OMEGA_MAX / omega_mag
+
+        # Guard against Inf/NaN in any state variable (should be rare after clamping).
+        if not np.isfinite(y).all():
+            numerically_valid = False
+            break
         q_norm = np.linalg.norm(y[6:10])
         if q_norm > 1e-10:
             y[6:10] /= q_norm
@@ -133,10 +152,14 @@ def run_simulation_6dof(
         if has_launched and vz > 0.0:
             was_ascending = True
 
-        # Apogee detection: rocket was ascending, now descending
-        if was_ascending and not chute_deployed and vz < 0.0:
-            chute_deployed = True
-            chute_time     = t
+        # Apogee detection: note time when descent begins, then wait for chute_delay_s.
+        # A positive delay models a parachute ejection charge that fires late.
+        if was_ascending and vz < 0.0 and not chute_deployed:
+            if apogee_time is None:
+                apogee_time = t
+            if t >= apogee_time + chute_delay_s:
+                chute_deployed = True
+                chute_time     = t
 
         # Landing: back at ground level after launch
         if has_launched and altitude <= 0.0:
@@ -152,11 +175,12 @@ def run_simulation_6dof(
     ])
 
     return {
-        "time":       times,
-        "pos":        states[:, 0:3],
-        "vel":        states[:, 3:6],
-        "quat":       states[:, 6:10],
-        "omega":      states[:, 10:13],
-        "nose_world": nose_world,
-        "chute_time": chute_time,
+        "time":             times,
+        "pos":              states[:, 0:3],
+        "vel":              states[:, 3:6],
+        "quat":             states[:, 6:10],
+        "omega":            states[:, 10:13],
+        "nose_world":       nose_world,
+        "chute_time":       chute_time,
+        "numerically_valid": numerically_valid,
     }

@@ -45,6 +45,7 @@ def equations_of_motion_6dof(
     atmosphere_fn=density_at,
     wind=None,
     chute_deployed: bool = False,
+    thrust_scale: float = 1.0,
 ) -> np.ndarray:
     """
     Compute dy/dt for the 13-element 6DOF state vector.
@@ -79,7 +80,8 @@ def equations_of_motion_6dof(
     v_mag    = np.linalg.norm(v_rel)
 
     # ── Thrust ───────────────────────────────────────────────────────────────
-    T = rocket.thrust_at(t)
+    # thrust_scale lets Monte Carlo vary total impulse (motor-to-motor variance).
+    T = rocket.thrust_at(t) * thrust_scale
     F_thrust = T * nose_world          # thrust acts along body-Z in world frame
 
     # ── Gravity ──────────────────────────────────────────────────────────────
