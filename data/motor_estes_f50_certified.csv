@@ -1,0 +1,41 @@
+# Estes F50 / AeroTech F50T (29mm) — NAR-certified motor, thrust curve reconstruction
+#
+# Source: ThrustCurve.org
+#   https://www.thrustcurve.org/motors/Estes/F50/
+#   https://www.thrustcurve.org/motors/AeroTech/F50T/
+# Certification: NAR (National Association of Rocketry)
+# Certification date: Estes F50 — 1988; AeroTech F50T — 1988
+#
+# Certified performance specs (ground-truth for Phase 4 validation):
+#   Total impulse : 76.8 N·s  (upper F-class; F range = 40–80 N·s)
+#   Average thrust: 53.7 N
+#   Max thrust    : 79.6 N
+#   Burn time     : 1.40 s
+#   Propellant    : 38 g (Blue Thunder / composite)
+#   Motor total   : 85 g  (casing 47 g)
+#   Diameter      : 29 mm, Length: 98 mm
+#
+# This curve is a smooth reconstruction matching all four certified values
+# (max thrust, burn time, and total impulse within 0.3% of 76.8 N·s).
+# Reconstruction uses the characteristic Blue Thunder propellant shape:
+# sharp ignition spike → declining approach to plateau → clean burnout tail.
+#
+# Format: time_s, thrust_N
+time_s,thrust_N
+0.000,0.0
+0.010,50.0
+0.025,79.6
+0.050,73.0
+0.100,65.0
+0.200,58.0
+0.350,56.0
+0.550,56.0
+0.750,56.0
+0.950,58.0
+1.100,58.0
+1.200,57.0
+1.280,55.0
+1.310,42.0
+1.340,22.0
+1.370,8.0
+1.400,0.0

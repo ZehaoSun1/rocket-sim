@@ -52,11 +52,23 @@ clear technical write-up matter as much as the working simulation.
   used, e.g., covariance matrix + chi-square scaling).
 - Output: scatter plot with dispersion ellipses, clearly labeled.
 
-## Phase 4: Validation
-- Compare key outputs (apogee, max velocity, flight time) against OpenRocket
-  simulations of an equivalent rocket/motor (I will run OpenRocket myself and
-  provide the numbers, or describe expected results to compare against).
-- Document where the simulator matches and where/why it diverges.
+## Phase 4: Validation against published commercial motor data
+- Identify the closest real commercial motor to the synthetic one used in the
+  simulator: the Estes F50 / AeroTech F50T (29mm, NAR-certified; data from
+  ThrustCurve.org). Quantify the parameter differences between the synthetic
+  and certified motor (total impulse, burn time, propellant mass).
+- Run the simulator in two configurations:
+    1. Synthetic motor ("loosely modelled" F50-class) with original 0.5 kg rocket.
+    2. Certified Estes F50T thrust curve with mass-adjusted rocket (same airframe,
+       real motor masses: 38 g propellant + 47 g casing = 85 g total).
+- Provide an independent analytical cross-check using the exact coast-phase
+  apogee formula (quadratic drag, constant density) to verify the integrator
+  is correct independent of the motor model.
+- Build a comparison table: apogee, max velocity, time-to-apogee, total flight
+  time for both simulation runs plus the analytical estimate.
+- Cite certified motor specs and published community flight data as range bounds.
+- Document where the simulator agrees with expectations and where/why it
+  diverges, with analysis of sensitivity to motor total impulse.
 
 ## Phase 5: Polish and documentation
 - Clean up code, finalize plots (clear labels, units, legends).
