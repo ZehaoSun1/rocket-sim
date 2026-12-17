@@ -332,8 +332,7 @@ rocket-sim/
 ├── run_phase2.py           # Phase 2 entry point
 ├── run_phase3.py           # Phase 3 entry point
 ├── run_phase4.py           # Phase 4 entry point
-├── requirements.txt
-└── PROJECT_SPEC.md         # Original design specification
+└── requirements.txt
 ```
 
 ---
