@@ -219,6 +219,19 @@ legitimately reaches slightly higher.
 
 ![Validation metric summary](figures/phase4_metric_summary.png)
 
+### Measured-mass rerun
+
+Sim B used an estimated 435 g liftoff mass. I weighed the real aluminum-tube rocket with its F50 motor installed: 748 g. `run_measured_mass.py` reruns Sim B at that mass (710 g after the 38 g of propellant burns), with everything else unchanged:
+
+| | Sim B, 435 g estimate | Measured 748 g |
+|---|--:|--:|
+| Apogee (simulator) | 648.7 m | 377.6 m |
+| Apogee (closed-form coast) | 641.1 m | 376.5 m |
+| Difference | +1.18% | +0.29% |
+| Max speed | 154.2 m/s | 88.8 m/s |
+
+Both apogees are model results, not flight measurements.
+
 ---
 
 ## Results at a Glance
@@ -344,4 +357,4 @@ rocket-sim/
 | `numpy >= 2.0` | Array math, ODE state vectors, statistics |
 | `matplotlib >= 3.7` | All plots (trajectory, dispersion, validation) |
 | `scipy >= 1.10` | Chi-squared quantiles for dispersion ellipses |
-| `pytest >= 7.4` | Test suite (32 tests across 4 phases) |
+| `pytest >= 7.4` | Test suite (64 tests across 4 phases) |
