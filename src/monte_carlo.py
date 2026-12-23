@@ -67,7 +67,7 @@ class MonteCarloConfig:
 def run_monte_carlo(
     config: MonteCarloConfig,
     thrust_curve_path=None,
-    dt: float = 0.05,
+    dt: float = 0.02,
     verbose: bool = True,
 ) -> dict:
     """
@@ -76,7 +76,9 @@ def run_monte_carlo(
     Args:
         config            : MonteCarloConfig describing all distributions
         thrust_curve_path : path to the motor CSV (or None for constant-thrust)
-        dt                : integration time step (s); 0.05 is fast and accurate
+        dt                : integration time step (s). 0.05 is too coarse for the 6DOF
+                            rotation: it lowers some apogees by hundreds of metres. 0.02 and
+                            0.01 agree to within 1 m.
         verbose           : print progress every 50 simulations
 
     Returns dict:

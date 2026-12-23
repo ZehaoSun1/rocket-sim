@@ -184,9 +184,8 @@ class TestMonteCarlo:
         With all other variances suppressed, increasing motor thrust variance
         should widen the spread of apogee altitudes.
 
-        Uses dt=0.05 (the analysis default) because dt=0.1 is too coarse for
-        the 6DOF rotational dynamics and causes intermediate RK4 sub-steps to
-        overflow for some parameter combinations.
+        Uses dt=0.02 (the analysis default). At dt=0.05 the 6DOF rotation is
+        not resolved and the step error swamps the effect being tested.
         """
         shared = dict(
             n_sims=15, seed=42,
@@ -194,9 +193,9 @@ class TestMonteCarlo:
             cant_angle_std_deg=0.0, chute_delay_std_s=0.0,
         )
         low_var  = run_monte_carlo(MonteCarloConfig(**shared, thrust_scale_std=0.01),
-                                   THRUST_CURVE, dt=0.05, verbose=False)
+                                   THRUST_CURVE, dt=0.02, verbose=False)
         high_var = run_monte_carlo(MonteCarloConfig(**shared, thrust_scale_std=0.15),
-                                   THRUST_CURVE, dt=0.05, verbose=False)
+                                   THRUST_CURVE, dt=0.02, verbose=False)
         low_apo  = low_var["apogees"][np.isfinite(low_var["apogees"])]
         high_apo = high_var["apogees"][np.isfinite(high_var["apogees"])]
         assert len(low_apo) >= 5 and len(high_apo) >= 5, (

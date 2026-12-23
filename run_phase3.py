@@ -152,7 +152,7 @@ def main() -> None:
     )
 
     print(f"\n=== Phase 3: Monte Carlo Dispersion Analysis ===")
-    print(f"  {config.n_sims} runs  |  seed={config.seed}  |  dt=0.05 s")
+    print(f"  {config.n_sims} runs  |  seed={config.seed}  |  dt=0.02 s")
     print(f"  Wind: {config.wind_speed_mean_ms} +/- {config.wind_speed_std_ms} m/s  "
           f"@ {config.wind_dir_mean_deg} deg +/- {config.wind_dir_std_deg} deg")
     print(f"  Cant: {config.cant_angle_mean_deg} +/- {config.cant_angle_std_deg} deg "
@@ -161,7 +161,7 @@ def main() -> None:
     print(f"  Chute delay: {config.chute_delay_mean_s} +/- {config.chute_delay_std_s} s\n")
 
     t0 = time.perf_counter()
-    mc_result = run_monte_carlo(config, thrust_curve_path=THRUST_CURVE, dt=0.05, verbose=True)
+    mc_result = run_monte_carlo(config, thrust_curve_path=THRUST_CURVE, dt=0.02, verbose=True)
     elapsed   = time.perf_counter() - t0
 
     n_valid = (~np.isnan(mc_result["landing_xy"]).any(axis=1)).sum()

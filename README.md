@@ -6,7 +6,7 @@ incremental phases as a college application portfolio project.
 
 | Phase 2 — 6DOF trajectory | Phase 3 — Monte Carlo dispersion |
 |:-:|:-:|
-| ![6DOF trajectory](figures/phase2_3d_trajectory.png) | ![Dispersion ellipses](figures/phase3_dispersion.png) |
+| ![6DOF trajectory](figures/phase2_3d_trajectory.png) | ![Dispersion ellipses](figures/phase3_dispersion.svg) |
 
 ---
 
@@ -49,7 +49,7 @@ was started.
 |---|---|---|
 | 1 | 3DOF point-mass, RK4 integrator | Analytical vacuum-flight solution |
 | 2 | 6DOF rigid body, atmosphere, wind, thrust curve | Weathercocking and 3D trajectory checks |
-| 3 | Monte Carlo engine, dispersion ellipses | Empirical coverage matches 50% / 95% target |
+| 3 | Monte Carlo engine, dispersion ellipses | Empirical coverage near the 50% / 95% targets |
 | 4 | Validation against published motor data | Analytical coast-phase formula (+1.18% error) |
 | 5 | Polish, README (this document) | — |
 
@@ -146,7 +146,7 @@ is the typical surface-layer exponent.
 
 ### Phase 3 — Monte Carlo Dispersion Analysis
 
-Five independent random variables are sampled for each of 500 simulations:
+Six independent random variables are sampled for each of 500 simulations:
 
 | Variable | Distribution | Typical value |
 |---|---|---|
@@ -245,32 +245,40 @@ $C_d = 0.4$, vertical launch (cant 2°) into a 5 m/s easterly wind.
 
 | Metric | Value |
 |---|--:|
-| Apogee | ~850 m (no drag: ~2 200 m) |
-| Max velocity | ~180 m/s |
+| Apogee | 780 m |
+| Max velocity | 175 m/s |
 | Drag validates against analytical vacuum solution | < 0.1% error |
 
 ### Phase 2 — 6DOF with Wind
 
 | Scenario | Apogee | Drift |
 |---|--:|--:|
-| No wind, 2° cant | ~851 m | ~25 m |
-| 5 m/s east wind, 2° cant east | ~847 m | ~110 m |
+| No wind, 2° cant | 850 m | 55 m |
+| 5 m/s east wind, 2° cant east | 830 m | 1,307 m |
 
 Weathercocking (the rocket tilting into the wind) is clearly visible in the
-3D trajectory plot; the wind-case rocket lands significantly further
-downrange despite a nearly identical apogee.
+3D trajectory plot. Most of the drift comes after that: with the chute open at
+apogee the rocket spends about three minutes coming down, and the wind carries
+it the whole way. A real flight would open the main chute much lower.
 
 ### Phase 3 — Monte Carlo (500 runs)
 
-![Monte Carlo dispersion](figures/phase3_dispersion.png)
+![Monte Carlo dispersion](figures/phase3_dispersion.svg)
 
 | Metric | Value |
 |---|--:|
-| Mean apogee | ~850 m ± 25 m (1σ) |
-| 50% ellipse semi-axes | ~45 m × 30 m |
-| 95% ellipse semi-axes | ~120 m × 80 m |
-| Empirical 50% coverage | matches 50% ✓ |
-| Empirical 95% coverage | matches 95% ✓ |
+| Mean apogee | 817 m ± 48 m (1σ) |
+| Mean landing point | 1,146 m east, 15 m north |
+| 50% ellipse semi-axes | 559 m × 396 m |
+| 95% ellipse semi-axes | 1,162 m × 822 m |
+| Landings inside the 50% ellipse | 57% |
+| Landings inside the 95% ellipse | 93% |
+
+**Time-step correction (December 2026).** This study first ran at dt = 0.05 s,
+which does not resolve the 6DOF rotation and pulled some apogees down by hundreds
+of metres. On the same 20 flights the mean apogee is 704 m at 0.05 s, 812 m at
+0.02 s and 812 m at 0.01 s (`python time_step_check.py`), so the study now runs at
+0.02 s and the numbers above replace the earlier ones.
 
 ---
 
@@ -303,7 +311,7 @@ pip install -r requirements.txt   # numpy>=2.0, matplotlib, scipy, pytest
 # Run each phase in order
 python run_phase1.py   # 3DOF baseline — saves results/phase1_trajectory.png
 python run_phase2.py   # 6DOF with atmosphere and wind — saves 3 plots
-python run_phase3.py   # Monte Carlo 500 runs (~30 s) — saves dispersion plot
+python run_phase3.py   # Monte Carlo 500 runs (15-30 min at dt = 0.02 s) — saves dispersion plot
 python run_phase4.py   # Validation vs. certified motor data — saves 3 plots
 
 # Run all tests
